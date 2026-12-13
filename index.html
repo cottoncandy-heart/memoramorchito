@@ -86,7 +86,15 @@ h1{font-family:'Sniglet',cursive;font-weight:800;color:var(--rosa-f);font-size:c
 .cupon-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .sello{display:none;position:absolute;right:14px;top:78px;transform:rotate(-14deg);border:3px solid var(--rosa-f);color:var(--rosa-f);font-family:'Sniglet',cursive;font-weight:800;font-size:1.15rem;padding:4px 10px;border-radius:10px;background:#fff8fb}
 .cupon.canjeado .sello{display:block;animation:pop .5s}
+#cuponBox{align-items:flex-start;overflow-y:auto;padding:30px 20px}
+.cupones{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,360px));gap:30px 26px;justify-content:center;margin:0 auto 24px;padding:12px 0}
+.cupones .cupon{display:none}
+.cupones .cupon.actual{display:block}
+.cupones .cupon.actual:nth-child(even){transform:rotate(-1.5deg)}
+.cupones .cupon{margin:0 auto}
+#otraVez{display:block;margin:0 auto}
 .fx{position:fixed;pointer-events:none;z-index:70;animation:sube 1.6s ease-out forwards}
+.beso{position:fixed;z-index:70;pointer-events:none;line-height:1;filter:drop-shadow(0 4px 6px rgba(239,127,164,.35))}
 @keyframes sube{to{transform:translateY(-120px) scale(.6);opacity:0}}
 @media(max-width:600px){.tablero{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(6,1fr);gap:10px 8px}h1{font-size:1.25rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -122,17 +130,41 @@ h1{font-family:'Sniglet',cursive;font-weight:800;color:var(--rosa-f);font-size:c
 </div>
 
 <div class="overlay" id="cuponBox">
-  <div class="cupon" id="cupon">
-    <div class="cupon-top"><span>CUPÓN ♡</span><span>Nº 001</span></div>
-    <h2>Besitos ilimitados</h2>
-    <p>válido por <b>todos los beshitos que quieras</b>, cuando quieras, sin fecha de vencimiento.</p>
-    <div class="sello">¡CANJEADO!</div>
-    <p class="cupon-firma">tu esposita ♡</p>
-    <div class="cupon-btns">
-      <button class="btn" id="canjear">canjear</button>
-      <button class="btn rosa" id="otraVez">JUGAR OTRA VEZ</button>
+  <div class="cupones">
+    <div class="cupon" data-emojis='["💋","😘","😚","💕"]'>
+      <div class="cupon-top"><span>CUPÓN ♡</span><span>Nº 001</span></div>
+      <h2>Besitos ilimitados</h2>
+      <p>válido por <b>todos los beshitos que quieras</b>, cuando quieras, sin fecha de vencimiento.</p>
+      <div class="sello">¡CANJEADO!</div>
+      <p class="cupon-firma">tu esposita ♡</p>
+      <button class="btn canjear">canjear</button>
+    </div>
+    <div class="cupon" data-emojis='["🎬","🎞️","📽️","🎥","📷","🍿","🎟️","⭐"]'>
+      <div class="cupon-top"><span>CUPÓN ♡</span><span>Nº 002</span></div>
+      <h2>Ver una película</h2>
+      <p>válido por <b>una película de tu elección</b>, cuando quieras, sin fecha de vencimiento.</p>
+      <div class="sello">¡CANJEADO!</div>
+      <p class="cupon-firma">tu esposita ♡</p>
+      <button class="btn canjear">canjear</button>
+    </div>
+    <div class="cupon" data-emojis='["💦","🤤","👄","😋","💦","💧"]'>
+      <div class="cupon-top"><span>CUPÓN ♡</span><span>Nº 003</span></div>
+      <h2>Devorada de verga</h2>
+      <p>válido por <b>una devorada de verga</b>, cuando quieras, sin fecha de vencimiento.</p>
+      <div class="sello">¡CANJEADO!</div>
+      <p class="cupon-firma">tu esposita ♡</p>
+      <button class="btn canjear">canjear</button>
+    </div>
+    <div class="cupon" data-emojis='["🙈","🙊","😳","🫣","😊","🥺"]'>
+      <div class="cupon-top"><span>CUPÓN ♡</span><span>Nº 004</span></div>
+      <h2>Estirarme la rosquita</h2>
+      <p>válido por <b>estirarme la rosquita</b>, cuando quieras, sin fecha de vencimiento.</p>
+      <div class="sello">¡CANJEADO!</div>
+      <p class="cupon-firma">tu esposita ♡</p>
+      <button class="btn canjear">canjear</button>
     </div>
   </div>
+  <button class="btn rosa" id="otraVez">JUGAR OTRA VEZ</button>
 </div>
 
 <script>
@@ -271,38 +303,94 @@ h1{font-family:'Sniglet',cursive;font-weight:800;color:var(--rosa-f);font-size:c
   }
 
   $('#reiniciar').addEventListener('click', crearTablero);
+  // Cupones al azar: sale uno distinto en cada victoria, sin repetir hasta que salgan todos
+  let mazoCupones = [], ultimoCupon = -1;
+  function siguienteCupon(){
+    if (!mazoCupones.length){
+      mazoCupones = mezclar([...document.querySelectorAll('.cupon')].map((_, i) => i));
+      if (mazoCupones.length > 1 && mazoCupones[0] === ultimoCupon){
+        [mazoCupones[0], mazoCupones[mazoCupones.length - 1]] = [mazoCupones[mazoCupones.length - 1], mazoCupones[0]];
+      }
+    }
+    ultimoCupon = mazoCupones.shift();
+    return ultimoCupon;
+  }
+
   $('#reclamar').addEventListener('click', () => {
+    const idx = siguienteCupon();
+    document.querySelectorAll('.cupon').forEach((c, i) => {
+      c.classList.toggle('actual', i === idx);
+      c.classList.remove('canjeado');
+      const b = c.querySelector('.canjear');
+      b.disabled = false;
+      b.textContent = 'canjear';
+    });
     $('#premioBox').classList.remove('on');
     $('#cuponBox').classList.add('on');
   });
 
-  function lluvia(){
-    for (let i = 0; i < 18; i++){
+  // Lluvia de besos que llenan la pantalla, flotan y truenan
+  function lluvia(besos){
+    for (let i = 0; i < 70; i++){
       const s = document.createElement('span');
-      s.className = 'fx';
-      s.textContent = P(['♥','♡','✿','✦']);
-      s.style.left = R(30, innerWidth - 30) + 'px';
-      s.style.top = R(innerHeight * .45, innerHeight * .7) + 'px';
-      s.style.fontSize = R(18, 30) + 'px';
-      s.style.color = P(['#ef7fa4','#8fd1a8','#ffb8cf']);
-      s.style.animationDelay = R(0, .4) + 's';
+      s.className = 'beso';
+      s.textContent = P(besos);
+      const x = R(4, 96), y = R(6, 92);
+      s.style.left = x + 'vw';
+      s.style.top = y + 'vh';
+      s.style.fontSize = R(40, 80) + 'px';
       document.body.appendChild(s);
-      setTimeout(() => s.remove(), 2200);
+
+      const d = R(5200, 7000), delay = R(0, 3200), tilt = R(-18, 18);
+      s.animate(
+        [
+          { transform: `translate(-50%,-50%) scale(0) rotate(${-tilt}deg)`, opacity: 0 },
+          { transform: `translate(-50%,-50%) scale(1.3) rotate(${tilt}deg)`, opacity: 1, offset: .1 },
+          { transform: 'translate(-50%,-50%) scale(1) rotate(0deg)', opacity: 1, offset: .18 },
+          { transform: `translate(-50%,calc(-50% - 14px)) scale(1.04) rotate(${tilt}deg)`, opacity: 1, offset: .6 },
+          { transform: 'translate(-50%,-50%) scale(1.15)', opacity: 1, offset: .9 },
+          { transform: 'translate(-50%,-50%) scale(2.1)', opacity: 0, offset: 1 }
+        ],
+        { duration: d, delay, fill: 'both', easing: 'ease-in-out' }
+      ).onfinish = () => s.remove();
+
+      // Al "tronar", salen chispitas de corazón
+      setTimeout(() => estalla(x, y), delay + d * .92);
     }
   }
 
-  $('#canjear').addEventListener('click', e => {
-    $('#cupon').classList.add('canjeado');
-    e.currentTarget.disabled = true;
-    e.currentTarget.textContent = 'Canjeado con amor ♡';
-    lluvia();
+  function estalla(x, y){
+    for (let i = 0; i < 4; i++){
+      const c = document.createElement('span');
+      c.className = 'fx';
+      c.textContent = P(['♥','♡','✦','✿']);
+      c.style.left = (x + R(-4, 4)) + 'vw';
+      c.style.top = (y + R(-4, 4)) + 'vh';
+      c.style.fontSize = R(16, 24) + 'px';
+      c.style.color = P(['#ef7fa4','#8fd1a8','#ffb8cf']);
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 1700);
+    }
+  }
+
+  document.querySelectorAll('.cupon .canjear').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cupon = btn.closest('.cupon');
+      cupon.classList.add('canjeado');
+      btn.disabled = true;
+      btn.textContent = 'canjeado con amor ♡';
+      lluvia(JSON.parse(cupon.dataset.emojis));
+    });
   });
 
   $('#otraVez').addEventListener('click', () => {
     $('#cuponBox').classList.remove('on');
-    $('#cupon').classList.remove('canjeado');
-    $('#canjear').disabled = false;
-    $('#canjear').textContent = 'Canjear';
+    document.querySelectorAll('.cupon').forEach(c => {
+      c.classList.remove('canjeado');
+      const b = c.querySelector('.canjear');
+      b.disabled = false;
+      b.textContent = 'canjear';
+    });
     crearTablero();
   });
 
