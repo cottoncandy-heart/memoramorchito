@@ -34,8 +34,10 @@ h1{font-family:'Sniglet',cursive;font-weight:800;color:var(--rosa-f);font-size:c
 .estampitas{display:flex;gap:3px;background:#fff;border-radius:99px;padding:6px 14px;border:2px solid var(--menta-f)}
 .corazon{font-size:1.25rem;color:#d8efe0;transition:color .4s,transform .4s}
 .corazon.lleno{color:var(--rosa-f);transform:scale(1.2)}
-.intentos{background:#fff;border-radius:99px;padding:6px 16px;border:2px solid var(--menta-f)}
-.intentos b{color:var(--menta-o)}
+.mensaje{background:#fff;border-radius:99px;padding:6px 18px;border:2px solid var(--menta-f);font-family:'Sniglet',cursive;font-size:1.02rem;color:var(--rosa-f);min-height:2.4em;display:flex;align-items:center;justify-content:center;min-width:250px}
+@keyframes latido{40%{transform:scale(1.06)}}
+.mensaje.pulso{animation:latido .5s}
+.confeti{position:fixed;top:-20px;z-index:80;pointer-events:none;will-change:transform}
 
 .tablero{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr);gap:12px;padding:6px 4px}
 .carta{position:relative;perspective:900px;height:100%;min-height:0;background:none;border:0;padding:0;width:100%;transform:rotate(var(--rot,0deg));transition:transform .3s}
@@ -100,7 +102,7 @@ h1{font-family:'Sniglet',cursive;font-weight:800;color:var(--rosa-f);font-size:c
 
   <div class="marcador">
     <div class="estampitas" id="estampitas" aria-label="Estampitas encontradas"></div>
-    <div class="intentos">Intentos <b id="movs">0</b></div>
+    <div class="mensaje" id="mensaje">busca el primer par ♡</div>
   </div>
 
   <div class="tablero" id="tablero"></div>
@@ -156,7 +158,7 @@ h1{font-family:'Sniglet',cursive;font-weight:800;color:var(--rosa-f);font-size:c
   ];
   const OCULTAR_MS = 3000;
 
-  const tablero = $('#tablero'), movsEl = $('#movs'), estampitasEl = $('#estampitas'), total = GUSTOS.length;
+  const tablero = $('#tablero'), mensajeEl = $('#mensaje'), estampitasEl = $('#estampitas'), total = GUSTOS.length;
   let bloqueado = false, primera = null, movs = 0, aciertos = 0;
 
   function mezclar(a){
@@ -165,6 +167,41 @@ h1{font-family:'Sniglet',cursive;font-weight:800;color:var(--rosa-f);font-size:c
       [a[i], a[j]] = [a[j], a[i]];
     }
     return a;
+  }
+
+  const MENSAJES = {
+    1: '¡vas muy bien, mi bebé! :D',
+    4: '¡esoooo, mi amor! 🥳',
+    8: 'lo estás haciendo increíble, mi papi pechocho ♡'
+  };
+
+  function mensaje(t){
+    mensajeEl.textContent = t;
+    mensajeEl.classList.remove('pulso');
+    void mensajeEl.offsetWidth;
+    mensajeEl.classList.add('pulso');
+  }
+
+  function confeti(){
+    const colores = ['#ef7fa4','#8fd1a8','#ffd166','#c9b6f5','#ffb8cf','#b5e3c4'];
+    for (let i = 0; i < 110; i++){
+      const p = document.createElement('span');
+      p.className = 'confeti';
+      p.style.left = R(0, 100) + 'vw';
+      p.style.width = R(7, 12) + 'px';
+      p.style.height = R(10, 16) + 'px';
+      p.style.background = P(colores);
+      p.style.borderRadius = P(['2px', '50%']);
+      document.body.appendChild(p);
+      const dx = R(-90, 90);
+      p.animate(
+        [
+          { transform: 'translate(0,0) rotate(0deg)' },
+          { transform: `translate(${dx}px, ${innerHeight + 80}px) rotate(${R(360, 900)}deg)` }
+        ],
+        { duration: R(2400, 4000), delay: R(0, 1000), easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' }
+      ).onfinish = () => p.remove();
+    }
   }
 
   function crearEstampitas(){
@@ -180,7 +217,7 @@ h1{font-family:'Sniglet',cursive;font-weight:800;color:var(--rosa-f);font-size:c
   function crearTablero(){
     tablero.innerHTML = '';
     bloqueado = false; primera = null; movs = 0; aciertos = 0;
-    movsEl.textContent = 0;
+    mensaje('busca el primer par ♡');
     crearEstampitas();
     const cartas = mezclar(GUSTOS.flatMap((g, i) => [{ id: i, ...g }, { id: i, ...g }]));
     cartas.forEach(c => {
@@ -208,7 +245,6 @@ h1{font-family:'Sniglet',cursive;font-weight:800;color:var(--rosa-f);font-size:c
     if (!primera){ primera = c; return; }
 
     movs++;
-    movsEl.textContent = movs;
     const a = primera, b = c;
 
     if (a.dataset.id === b.dataset.id){
@@ -216,7 +252,13 @@ h1{font-family:'Sniglet',cursive;font-weight:800;color:var(--rosa-f);font-size:c
       estampitasEl.children[aciertos].classList.add('lleno');
       aciertos++;
       primera = null;
-      if (aciertos === total) setTimeout(() => $('#premioBox').classList.add('on'), 800);
+      if (aciertos === total){
+        mensaje('¡completaste todo, mi amor! eres lo más lindo que tengo, te amo muchísimo ♡');
+        confeti();
+        setTimeout(() => $('#premioBox').classList.add('on'), 900);
+      } else if (MENSAJES[aciertos]) {
+        mensaje(MENSAJES[aciertos]);
+      }
     } else {
       bloqueado = true;
       setTimeout(() => {
