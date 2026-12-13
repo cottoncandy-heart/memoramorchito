@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Memorama para mi bebé pechocho</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Sniglet:wght@400;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Osito de las fichas: cuerpo completo, crema, abrazando un corazón (distinto al del cursor) */
+  --ficha:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='30' cy='22' r='9' fill='%23fff3e8' stroke='%23f2c6a8' stroke-width='2'/%3E%3Ccircle cx='30' cy='22' r='4.5' fill='%23ffb8cf'/%3E%3Ccircle cx='70' cy='22' r='9' fill='%23fff3e8' stroke='%23f2c6a8' stroke-width='2'/%3E%3Ccircle cx='70' cy='22' r='4.5' fill='%23ffb8cf'/%3E%3Ccircle cx='50' cy='42' r='24' fill='%23fff3e8' stroke='%23f2c6a8' stroke-width='2'/%3E%3Cpath d='M38 40 Q42 35 46 40' stroke='%235a3a46' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M54 40 Q58 35 62 40' stroke='%235a3a46' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cellipse cx='50' cy='48' rx='3' ry='2.2' fill='%235a3a46'/%3E%3Ccircle cx='35' cy='50' r='4' fill='%23ffb8cf' opacity='.85'/%3E%3Ccircle cx='65' cy='50' r='4' fill='%23ffb8cf' opacity='.85'/%3E%3Cellipse cx='50' cy='76' rx='24' ry='18' fill='%23fff3e8' stroke='%23f2c6a8' stroke-width='2'/%3E%3Cellipse cx='33' cy='92' rx='8' ry='5' fill='%23fff3e8' stroke='%23f2c6a8' stroke-width='2'/%3E%3Cellipse cx='67' cy='92' rx='8' ry='5' fill='%23fff3e8' stroke='%23f2c6a8' stroke-width='2'/%3E%3Cpath d='M50 84 C36 74 40 62 50 68 C60 62 64 74 50 84 Z' fill='%23ff8fb3'/%3E%3C/svg%3E");
+  --menta:#c9ecd7;--menta-f:#8fd1a8;--menta-o:#4fa873;--menta-s:#2f7a52;
+  --rosa:#fcd3e0;--rosa-f:#ef7fa4;--rosa-s:#c95d82;--ink:#6e5260;
+  /* Cursor de osito: pequeño, con el centro de la cabeza como punto de clic */
+  --oso:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='7' cy='8' r='5' fill='%23c98b6b'/%3E%3Ccircle cx='25' cy='8' r='5' fill='%23c98b6b'/%3E%3Ccircle cx='7' cy='8' r='2.5' fill='%23ffd1dc'/%3E%3Ccircle cx='25' cy='8' r='2.5' fill='%23ffd1dc'/%3E%3Ccircle cx='16' cy='18' r='12' fill='%23d9a07f'/%3E%3Cellipse cx='16' cy='22' rx='6' ry='4.5' fill='%23f8e3d3'/%3E%3Ccircle cx='11.5' cy='16' r='1.6' fill='%234b3032'/%3E%3Ccircle cx='20.5' cy='16' r='1.6' fill='%234b3032'/%3E%3Cellipse cx='16' cy='20' rx='2' ry='1.4' fill='%234b3032'/%3E%3Ccircle cx='9' cy='20' r='2' fill='%23ffb8cf' opacity='.8'/%3E%3Ccircle cx='23' cy='20' r='2' fill='%23ffb8cf' opacity='.8'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Fredoka','Trebuchet MS',sans-serif;color:var(--ink);min-height:100vh;
+  background-color:#f1fbf5;background-image:radial-gradient(circle,#bfe8d0 1.3px,transparent 1.6px);background-size:24px 24px;
+  overflow-x:hidden;cursor:var(--oso) 16 16, auto}
+button{cursor:var(--oso) 16 16, pointer}
+
+#bgfx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#bgfx span{position:absolute;opacity:.45;animation:flota 9s ease-in-out infinite alternate}
+@keyframes flota{to{transform:translateY(-22px) rotate(10deg)}}
+
+main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:26px 16px 50px;text-align:center}
+.etiqueta{display:inline-block;background:#fff;border:3px dashed var(--rosa-f);border-radius:20px;padding:10px 22px 12px;transform:rotate(-1.5deg);box-shadow:0 8px 18px rgba(239,127,164,.18)}
+h1{font-family:'Sniglet',cursive;font-weight:800;color:var(--rosa-f);font-size:clamp(1.8rem,6vw,2.6rem);margin:0;line-height:1.1}
+.sub{margin:1rem 0 1rem;font-size:1.05rem}
+
+.marcador{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.estampitas{display:flex;gap:3px;background:#fff;border-radius:99px;padding:6px 14px;border:2px solid var(--menta-f)}
+.corazon{font-size:1.25rem;color:#d8efe0;transition:color .4s,transform .4s}
+.corazon.lleno{color:var(--rosa-f);transform:scale(1.2)}
+.intentos{background:#fff;border-radius:99px;padding:6px 16px;border:2px solid var(--menta-f)}
+.intentos b{color:var(--menta-o)}
+
+.tablero{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 12px}
+.carta{position:relative;perspective:900px;aspect-ratio:3/4;background:none;border:0;padding:0;width:100%;transform:rotate(var(--rot,0deg));transition:transform .3s}
+.carta:hover{transform:rotate(0deg) translateY(-3px)}
+.carta:focus-visible{outline:3px solid var(--rosa-f);outline-offset:4px;border-radius:14px}
+.carta::before{content:"";position:absolute;top:-9px;left:50%;width:46%;height:16px;transform:translateX(-50%) rotate(-4deg);background:rgba(252,211,224,.85);border-radius:3px;z-index:5;pointer-events:none}
+.inner{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
+.carta.volteada .inner{transform:rotateY(180deg)}
+.cara{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 6px 14px rgba(79,168,115,.22)}
+.dorso{background:var(--ficha) center 52%/64% no-repeat, radial-gradient(circle,#fff 2px,transparent 2.6px) 0 0/16px 16px, var(--menta);border:4px solid #fff}
+.frente{transform:rotateY(180deg);background:#fff;border:5px solid #fff;display:flex;align-items:center;justify-content:center}
+.frente img{width:100%;height:100%;object-fit:cover;display:block;border-radius:8px}
+.frente .etq{display:none;font-family:'Sniglet',cursive;font-size:.95rem;color:var(--rosa-f);text-align:center;padding:8px;height:100%;align-items:center;justify-content:center}
+.carta.acertada .frente{box-shadow:0 0 0 3px var(--rosa)}
+.carta.acertada::after{content:"♡";position:absolute;right:-6px;bottom:-6px;z-index:6;background:var(--rosa-f);color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 3px 8px rgba(239,127,164,.4)}
+.carta.acertada{animation:pop .6s}
+@keyframes pop{40%{transform:rotate(var(--rot,0deg)) scale(1.08)}}
+
+.controles{margin-top:22px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.btn{font:500 1.05rem 'Fredoka',sans-serif;color:#fff;background:var(--menta-o);border:0;border-radius:14px 14px 14px 4px;padding:12px 24px;box-shadow:0 6px 0 var(--menta-s);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--menta-s)}
+.btn.rosa{background:var(--rosa-f);box-shadow:0 6px 0 var(--rosa-s)}
+.btn.rosa:active{box-shadow:0 2px 0 var(--rosa-s)}
+
+#mus{position:fixed;top:14px;right:14px;z-index:60;width:46px;height:46px;border-radius:50%;border:2px dashed var(--rosa-f);background:#fff;color:var(--rosa-f);font-size:22px;line-height:1;box-shadow:0 6px 14px rgba(239,127,164,.25)}
+#mus.off{color:#c9a0ab}
+#mus.off::after{content:"";position:absolute;left:11px;top:21px;width:22px;height:2px;background:#c9a0ab;transform:rotate(-45deg)}
+#mus:focus-visible{outline:3px solid #ff6f95;outline-offset:3px}
+
+.overlay{position:fixed;inset:0;background:rgba(241,251,245,.9);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.overlay.on{display:flex}
+.premio{background:#fff;border:4px dashed var(--rosa-f);border-radius:24px;padding:26px 24px 28px;max-width:380px;text-align:center;transform:rotate(-1deg);box-shadow:0 20px 40px rgba(79,168,115,.25)}
+.oso-grande{width:110px;height:110px;margin:0 auto 6px;background:var(--ficha) center/contain no-repeat}
+.premio h2{font-family:'Sniglet',cursive;font-weight:800;color:var(--rosa-f);margin:0 0 8px;font-size:2rem}
+.premio p{margin:0 0 18px;font-size:1.12rem;line-height:1.5}
+
+.cupon{position:relative;background:linear-gradient(135deg,#ffffff 0%,#fdf0f5 60%,#effbf3 100%);border:3px solid var(--menta-f);border-radius:18px;padding:24px 26px 22px;max-width:360px;text-align:center;transform:rotate(1.5deg);box-shadow:0 20px 40px rgba(79,168,115,.25)}
+.cupon::before,.cupon::after{content:"";position:absolute;top:50%;width:26px;height:26px;border-radius:50%;background:#f1fbf5;transform:translateY(-50%);border:3px solid var(--menta-f);box-sizing:border-box}
+.cupon::before{left:-16px}
+.cupon::after{right:-16px}
+.cupon-top{display:flex;justify-content:space-between;font-family:'Sniglet',cursive;font-size:.85rem;letter-spacing:2px;color:var(--menta-o);border-bottom:2px dashed var(--rosa-f);padding-bottom:8px;margin-bottom:14px}
+.cupon h2{font-family:'Sniglet',cursive;font-weight:800;color:var(--rosa-f);font-size:2.1rem;margin:0 0 10px;line-height:1.05}
+.cupon p{font-size:1.08rem;line-height:1.5;margin:0 0 10px}
+.cupon-firma{font-family:'Sniglet',cursive;color:var(--menta-o);text-align:right;margin:16px 0 0!important;font-size:1rem!important}
+.cupon-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.sello{display:none;position:absolute;right:14px;top:78px;transform:rotate(-14deg);border:3px solid var(--rosa-f);color:var(--rosa-f);font-family:'Sniglet',cursive;font-weight:800;font-size:1.15rem;padding:4px 10px;border-radius:10px;background:#fff8fb}
+.cupon.canjeado .sello{display:block;animation:pop .5s}
+.fx{position:fixed;pointer-events:none;z-index:70;animation:sube 1.6s ease-out forwards}
+@keyframes sube{to{transform:translateY(-120px) scale(.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bgfx" aria-hidden="true"></div>
+<button id="mus" class="off" aria-label="Activar o desactivar la música">♪</button>
+
+<main>
+  <div class="etiqueta"><h1>Memorama para mi bebé pechocho</h1></div>
+  <p class="sub">Pega todas las estampitas, mi amor ♡</p>
+
+  <div class="marcador">
+    <div class="estampitas" id="estampitas" aria-label="Estampitas encontradas"></div>
+    <div class="intentos">Intentos <b id="movs">0</b></div>
+  </div>
+
+  <div class="tablero" id="tablero"></div>
+
+  <div class="controles">
+    <button class="btn" id="reiniciar">Barajar de nuevo</button>
+  </div>
+</main>
+
+<div class="overlay" id="premioBox">
+  <div class="premio">
+    <div class="oso-grande" aria-hidden="true"></div>
+    <h2>¡Álbum completo!</h2>
+    <p>Encontraste todas las estampitas, bebé pechocho. Eres lo más bonito que tengo ♡</p>
+    <button class="btn rosa" id="reclamar">Reclamar mi premio ♡</button>
+  </div>
+</div>
+
+<div class="overlay" id="cuponBox">
+  <div class="cupon" id="cupon">
+    <div class="cupon-top"><span>CUPÓN ♡</span><span>Nº 001</span></div>
+    <h2>Besitos ilimitados</h2>
+    <p>Válido por <b>todos los besitos que quieras</b>, cuando quieras, sin fecha de vencimiento.</p>
+    <div class="sello">¡CANJEADO!</div>
+    <p class="cupon-firma">tu esposita ♡</p>
+    <div class="cupon-btns">
+      <button class="btn" id="canjear">Canjear</button>
+      <button class="btn rosa" id="otraVez">Jugar otra vez</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const R = (a,b) => a + Math.random()*(b-a);
+  const P = a => a[Math.floor(Math.random()*a.length)];
+
+  // Edita aquí: un gusto por pareja. Cada foto va en la carpeta fotos/ con el nombre indicado.
+  const GUSTOS = [
+    { nombre: 'Silent Hill', img: 'fotos/1.jpg' },
+    { nombre: 'Milanesa con huevo', img: 'fotos/2.jpg' },
+    { nombre: 'Charizard', img: 'fotos/3.jpg' },
+    { nombre: 'Playa', img: 'fotos/4.jpg' },
+    { nombre: 'Steven Wilson', img: 'fotos/5.jpg' },
+    { nombre: 'Código en C', img: 'fotos/6.jpg' },
+    { nombre: 'Pumuckl', img: 'fotos/7.jpg' },
+    { nombre: 'Bubu y Dudu', img: 'fotos/8.jpg' },
+    { nombre: 'Galleta de chocolate', img: 'fotos/9.jpg' },
+    { nombre: 'Pizza en corazón', img: 'fotos/10.jpg' },
+    { nombre: 'League of Legends', img: 'fotos/11.jpg' },
+    { nombre: 'Death Note', img: 'fotos/12.jpg' }
+  ];
+  const OCULTAR_MS = 3000;
+
+  const tablero = $('#tablero'), movsEl = $('#movs'), estampitasEl = $('#estampitas'), total = GUSTOS.length;
+  let bloqueado = false, primera = null, movs = 0, aciertos = 0;
+
+  function mezclar(a){
+    for (let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function crearEstampitas(){
+    estampitasEl.innerHTML = '';
+    for (let i = 0; i < total; i++){
+      const s = document.createElement('span');
+      s.className = 'corazon';
+      s.textContent = '♥';
+      estampitasEl.appendChild(s);
+    }
+  }
+
+  function crearTablero(){
+    tablero.innerHTML = '';
+    bloqueado = false; primera = null; movs = 0; aciertos = 0;
+    movsEl.textContent = 0;
+    crearEstampitas();
+    const cartas = mezclar(GUSTOS.flatMap((g, i) => [{ id: i, ...g }, { id: i, ...g }]));
+    cartas.forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'carta';
+      b.dataset.id = c.id;
+      b.style.setProperty('--rot', R(-3, 3).toFixed(1) + 'deg');
+      b.setAttribute('aria-label', 'Ficha escondida');
+      b.innerHTML =
+        '<div class="inner">' +
+          '<div class="cara dorso"></div>' +
+          '<div class="cara frente">' +
+            '<img src="' + c.img + '" alt="' + c.nombre + '" onerror="this.hidden=true;this.nextElementSibling.style.display=\'flex\'">' +
+            '<div class="etq">' + c.nombre + '</div>' +
+          '</div>' +
+        '</div>';
+      b.addEventListener('click', () => voltear(b));
+      tablero.appendChild(b);
+    });
+  }
+
+  function voltear(c){
+    if (bloqueado || c.classList.contains('volteada') || c.classList.contains('acertada')) return;
+    c.classList.add('volteada');
+    if (!primera){ primera = c; return; }
+
+    movs++;
+    movsEl.textContent = movs;
+    const a = primera, b = c;
+
+    if (a.dataset.id === b.dataset.id){
+      a.classList.add('acertada'); b.classList.add('acertada');
+      estampitasEl.children[aciertos].classList.add('lleno');
+      aciertos++;
+      primera = null;
+      if (aciertos === total) setTimeout(() => $('#premioBox').classList.add('on'), 800);
+    } else {
+      bloqueado = true;
+      setTimeout(() => {
+        a.classList.remove('volteada');
+        b.classList.remove('volteada');
+        primera = null;
+        bloqueado = false;
+      }, OCULTAR_MS);
+    }
+  }
+
+  $('#reiniciar').addEventListener('click', crearTablero);
+  $('#reclamar').addEventListener('click', () => {
+    $('#premioBox').classList.remove('on');
+    $('#cuponBox').classList.add('on');
+  });
+
+  function lluvia(){
+    for (let i = 0; i < 18; i++){
+      const s = document.createElement('span');
+      s.className = 'fx';
+      s.textContent = P(['♥','♡','✿','✦']);
+      s.style.left = R(30, innerWidth - 30) + 'px';
+      s.style.top = R(innerHeight * .45, innerHeight * .7) + 'px';
+      s.style.fontSize = R(18, 30) + 'px';
+      s.style.color = P(['#ef7fa4','#8fd1a8','#ffb8cf']);
+      s.style.animationDelay = R(0, .4) + 's';
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 2200);
+    }
+  }
+
+  $('#canjear').addEventListener('click', e => {
+    $('#cupon').classList.add('canjeado');
+    e.currentTarget.disabled = true;
+    e.currentTarget.textContent = 'Canjeado con amor ♡';
+    lluvia();
+  });
+
+  $('#otraVez').addEventListener('click', () => {
+    $('#cuponBox').classList.remove('on');
+    $('#cupon').classList.remove('canjeado');
+    $('#canjear').disabled = false;
+    $('#canjear').textContent = 'Canjear';
+    crearTablero();
+  });
+
+  // Fondo: flores, corazones y estrellitas en verde y rosa pastel
+  const bg = $('#bgfx');
+  const simbolos = ['♡','✿','❀','☆','✦','♥'];
+  const colores = ['#8fd1a8','#b5e3c4','#f9c6d7','#ffb8cf','#c9efd6','#fbd9e4'];
+  for (let i = 0; i < 22; i++){
+    const s = document.createElement('span');
+    s.textContent = P(simbolos);
+    s.style.cssText = `left:${R(2,96)}%;top:${R(3,95)}%;font-size:${R(12,22)}px;color:${P(colores)};animation-duration:${R(6,11)}s;animation-delay:${R(-6,0)}s`;
+    bg.appendChild(s);
+  }
+
+  // Música relajante sintetizada (sin archivos de audio): acordes suaves y notas sueltas
+  let ac, mg, acordeTimer, notaTimer, encendida = false, paso = 0;
+  const acordes = [
+    [261.63, 329.63, 392.00],   // Do mayor
+    [220.00, 261.63, 329.63],   // La menor
+    [174.61, 220.00, 261.63],   // Fa mayor
+    [196.00, 246.94, 293.66]    // Sol mayor
+  ];
+  const pentatonica = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+
+  function sonar(f, t, dur, tipo, vol){
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = tipo; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 1.2);
+    g.gain.linearRampToValueAtTime(0, t + dur);
+    o.connect(g); g.connect(mg);
+    o.start(t); o.stop(t + dur + .1);
+  }
+  function tocarAcorde(){
+    const t = ac.currentTime + .05;
+    acordes[paso % acordes.length].forEach(f => sonar(f, t, 4.2, 'sine', .07));
+    paso++;
+  }
+  function tocarDestello(){
+    sonar(P(pentatonica), ac.currentTime + .05, 1.8, 'triangle', .035);
+  }
+
+  $('#mus').addEventListener('click', e => {
+    const b = e.currentTarget;
+    if (!encendida){
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        if (!mg){ mg = ac.createGain(); mg.gain.value = .5; mg.connect(ac.destination); }
+        ac.resume();
+      } catch (err) { return; }
+      encendida = true; b.classList.remove('off');
+      tocarAcorde();
+      acordeTimer = setInterval(tocarAcorde, 2600);
+      notaTimer = setInterval(() => { if (Math.random() < .6) tocarDestello(); }, 1100);
+    } else {
+      encendida = false; b.classList.add('off');
+      clearInterval(acordeTimer); clearInterval(notaTimer);
+    }
+  });
+
+  crearTablero();
+})();
+</script>
+</body>
+</html>
